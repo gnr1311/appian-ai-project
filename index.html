@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Just-In-Time Knowledge Assistant</title>
+<style>
+body { font-family: Arial; padding: 40px; background: #f2f2f2; }
+.container { background:white; padding:20px; border-radius:8px; width:600px; margin:auto; }
+input, textarea { width:100%; padding:10px; margin:10px 0; }
+button { padding:10px 20px; cursor:pointer; }
+.result { background:#fff3e6; padding:10px; margin-top:10px; border-radius:6px; }
+</style>
+</head>
+
+<body>
+<div class="container">
+<h2>Appian - Just In Time Knowledge Retrieval</h2>
+
+<label>Claim Type</label>
+<input id="claim" value="Flood">
+
+<label>State</label>
+<input id="state" value="Florida">
+
+<label>Additional Description</label>
+<textarea id="desc"></textarea>
+
+<button onclick="search()">Get Policy Guidance</button>
+
+<div id="output"></div>
+</div>
+
+<script>
+async function search(){
+    let payload = {
+        claim_type: document.getElementById("claim").value,
+        state: document.getElementById("state").value,
+        description: document.getElementById("desc").value
+    };
+
+    let res = await fetch("http://127.0.0.1:8000/search", {
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify(payload)
+    });
+
+    let data = await res.json();
+    let html = "";
+
+    data.results.forEach(r => {
+        html += `
+        <div class='result'>
+            <b>Document:</b> ${r.document}<br>
+            <b>Page:</b> ${r.page}<br>
+            <p>${r.excerpt}</p>
+        </div>`;
+    });
+
+    document.getElementById("output").innerHTML = html;
+}
+</script>
+
+</body>
+</html>
